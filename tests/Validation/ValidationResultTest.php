@@ -39,4 +39,29 @@ final class ValidationResultTest extends TestCase
             self::assertStringContainsString('Validation failed:', $exception->getMessage());
         }
     }
+
+    public function test_because_carriesOneIssueAtTheRoot(): void
+    {
+        $exception = ValidationFailedException::because('Not a valid JSON document');
+
+        $issues = $exception->issues->toArray();
+        self::assertCount(1, $issues);
+        self::assertSame([], $issues[0]->path);
+        self::assertSame('invalid_value', $issues[0]->code);
+        self::assertSame('Not a valid JSON document', $issues[0]->message);
+        self::assertStringContainsString('Not a valid JSON document', $exception->getMessage());
+    }
+
+    public function test_because_takesACode(): void
+    {
+        self::assertSame([IssueCode::InvalidPattern->value], ValidationFailedException::because('nope', IssueCode::InvalidPattern)->issues->codes());
+    }
+
+    /**
+     * It reports an argument that is not a valid value, which is what an `\InvalidArgumentException` means.
+     */
+    public function test_itIsAnInvalidArgumentException(): void
+    {
+        self::assertInstanceOf(\InvalidArgumentException::class, ValidationFailedException::because('nope'));
+    }
 }
