@@ -135,6 +135,10 @@ try {
 assert($caught === ['invalid_pattern']);
 ```
 
+A rule the schema cannot express, such as a string that has to be valid JSON, is raised the same way, with a single
+issue at the root: `throw ValidationFailedException::because('Not a valid JSON document');`. The exception is an
+`\InvalidArgumentException`.
+
 **Input must be JSON decoded to associative arrays** via `json_decode($json, true)`.
 
 > [!WARNING]
